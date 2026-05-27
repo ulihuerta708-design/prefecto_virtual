@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prefecto Virtual – Bachilleres de Sonora</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════
+   TOKENS  — blanco / naranja / negro
+═══════════════════════════════ */
+:root{
+  /* Base */
+  --bg:        #F9F6F2;
+  --surface:   #FFFFFF;
+  --surface2:  #F2EDE6;
+  --surface3:  #EBE3D8;
+  --border:    #DDD5C8;
+  --border2:   #CEC4B4;
+
+  /* Texto */
+  --text:      #1A1410;
+  --text2:     #3D3328;
+  --muted:     #8A7A68;
+  --muted2:    #B5A898;
+
+  /* Naranja (no saturado) */
+  --orange:    #C85E0F;
+  --orange-md: #E07030;
+  --orange-lt: #FFF0E4;
+  --orange-bd: #F2C9A8;
+
+  /* Negro / oscuro */
+  --dark:      #1A1410;
+  --dark2:     #2D2418;
+
+  /* Estados */
+  --green:     #2E7D52;
+  --green-lt:  #EAF5EE;
+  --red:       #C0392B;
+  --red-lt:    #FDECEA;
+  --yellow:    #A06B10;
+  --yellow-lt: #FEF6E4;
+  --blue:      #1E5EA8;
+  --blue-lt:   #EBF2FC;
+
+  --shadow-sm: 0 1px 3px rgba(26,20,16,.08);
+  --shadow:    0 4px 16px rgba(26,20,16,.10);
+  --shadow-lg: 0 12px 40px rgba(26,20,16,.14);
+  --r:  8px;
+  --rl: 14px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.55;}
+::selection{background:var(--orange-lt);color:var(--orange);}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ── SCREENS ── */
+.screen{display:none;min-height:100vh;}
+.screen.active{display:flex;}
+
+/* ═══════════════════════════════
+   LOGIN
+═══════════════════════════════ */
+#loginScreen{
+  align-items:center;justify-content:center;flex-direction:column;padding:24px;
+  background:var(--bg);
+  background-image:
+    radial-gradient(ellipse 60% 50% at 15% 20%, rgba(200,94,15,.06) 0%,transparent 100%),
+    radial-gradient(ellipse 50% 40% at 85% 80%, rgba(200,94,15,.04) 0%,transparent 100%);
+}
+
+.l-badge{
+  display:flex;align-items:center;gap:10px;
+  margin:0 auto 28px;padding:10px 20px;
+  background:var(--surface);border:1px solid var(--border);border-radius:40px;
+  box-shadow:var(--shadow-sm);width:fit-content;
+}
+.l-badge .ico{
+  width:38px;height:38px;background:var(--orange);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+}
+.l-badge .text h2{font-size:16px;font-weight:800;letter-spacing:-.3px;color:var(--text);}
+.l-badge .text p{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+
+.l-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);
+  padding:30px 32px;width:100%;max-width:400px;box-shadow:var(--shadow-lg);
+  animation:fadeUp .4s ease;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+.l-card h1{font-size:22px;font-weight:800;letter-spacing:-.4px;margin-bottom:4px;}
+.l-card .l-sub{font-size:13px;color:var(--muted);margin-bottom:24px;}
+
+/* Tabs */
+.tabs{display:flex;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);
+  padding:3px;gap:3px;margin-bottom:22px;}
+.tab-btn{flex:1;padding:8px 12px;border:none;background:transparent;border-radius:6px;
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;
+  color:var(--muted);cursor:pointer;transition:.2s;}
+.tab-btn.active{background:var(--surface);color:var(--text);box-shadow:var(--shadow-sm);}
+
+/* Fields */
+.fg{margin-bottom:14px;}
+.fg label{display:block;font-size:11px;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;}
+.fg input,.fg textarea,.fg select{
+  width:100%;padding:10px 13px;background:var(--surface2);
+  border:1.5px solid var(--border);border-radius:var(--r);
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;color:var(--text);
+  outline:none;transition:border-color .2s,box-shadow .2s;}
+.fg input:focus,.fg textarea:focus,.fg select:focus{
+  border-color:var(--orange);box-shadow:0 0 0 3px rgba(200,94,15,.1);}
+.fg textarea{resize:vertical;min-height:80px;}
+.fg .hint{font-size:11px;color:var(--muted);margin-top:4px;font-family:'JetBrains Mono',monospace;}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:10px 18px;border-radius:var(--r);font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:14px;font-weight:700;cursor:pointer;border:none;transition:.15s;white-space:nowrap;}
+.btn:active{transform:scale(.97);}
+.btn-orange{background:var(--orange);color:#fff;}
+.btn-orange:hover{background:var(--orange-md);}
+.btn-dark{background:var(--dark);color:#fff;}
+.btn-dark:hover{background:var(--dark2);}
+.btn-ghost{background:transparent;border:1.5px solid var(--border);color:var(--text2);}
+.btn-ghost:hover{border-color:var(--orange);color:var(--orange);}
+.btn-danger{background:var(--red);color:#fff;}
+.btn-danger:hover{background:#a93226;}
+.btn-green{background:var(--green);color:#fff;}
+.btn-full{width:100%;}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:6px;}
+.btn-xs{padding:4px 9px;font-size:11px;border-radius:5px;}
+
+/* Info / error */
+.info-box{background:var(--orange-lt);border:1px solid var(--orange-bd);border-radius:var(--r);
+  padding:10px 12px;font-size:12px;color:var(--orange);margin-bottom:16px;
+  display:flex;gap:8px;align-items:flex-start;line-height:1.5;}
+.err-box{background:var(--red-lt);border:1px solid #f5c6c0;border-radius:var(--r);
+  padding:10px 13px;font-size:13px;color:var(--red);margin-bottom:14px;display:none;}
+
+.divider-or{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--muted2);font-size:11px;}
+.divider-or::before,.divider-or::after{content:'';flex:1;border-top:1px solid var(--border);}
+
+/* Register/Login toggle */
+.auth-toggle{text-align:center;margin-top:16px;font-size:13px;color:var(--muted);}
+.auth-toggle a{color:var(--orange);font-weight:700;cursor:pointer;text-decoration:none;}
+.auth-toggle a:hover{text-decoration:underline;}
+
+/* ═══════════════════════════════
+   APP LAYOUT
+═══════════════════════════════ */
+#appScreen{flex-direction:row;}
+
+.sidebar{
+  width:230px;flex-shrink:0;
+  background:var(--dark);
+  display:flex;flex-direction:column;
+  height:100vh;position:sticky;top:0;overflow-y:auto;
+}
+.sb-top{
+  padding:22px 18px 16px;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.sb-logo{display:flex;align-items:center;gap:10px;}
+.sb-logo .ico{
+  width:34px;height:34px;background:var(--orange);border-radius:9px;
+  display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;
+}
+.sb-logo .txt{font-size:15px;font-weight:800;color:#fff;letter-spacing:-.3px;line-height:1.1;}
+.sb-logo .txt span{display:block;font-size:10px;font-weight:400;color:rgba(255,255,255,.4);
+  font-family:'JetBrains Mono',monospace;margin-top:1px;}
+
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;
+  font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-top:10px;}
+.chip-orange{background:rgba(200,94,15,.25);color:#FF9F5C;}
+.chip-light{background:rgba(255,255,255,.12);color:rgba(255,255,255,.7);}
+
+.sb-nav{padding:10px 8px;flex:1;}
+.nav-section{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;
+  color:rgba(255,255,255,.3);padding:14px 10px 6px;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:var(--r);
+  cursor:pointer;font-size:13px;font-weight:500;color:rgba(255,255,255,.5);
+  transition:.15s;margin-bottom:1px;user-select:none;}
+.nav-item:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.85);}
+.nav-item.active{background:var(--orange);color:#fff;}
+.nav-item .ni{font-size:16px;width:20px;text-align:center;}
+
+.sb-foot{padding:14px 16px;border-top:1px solid rgba(255,255,255,.08);}
+.sb-user{margin-bottom:10px;}
+.sb-user strong{display:block;font-size:13px;color:#fff;font-weight:600;}
+.sb-user span{font-size:11px;color:rgba(255,255,255,.4);font-family:'JetBrains Mono',monospace;word-break:break-all;}
+.btn-logout{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;
+  padding:8px;border-radius:var(--r);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);
+  color:rgba(255,255,255,.6);font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:.2s;}
+.btn-logout:hover{background:rgba(255,255,255,.12);color:#fff;}
+
+/* Main */
+.main{flex:1;display:flex;flex-direction:column;min-height:100vh;overflow:hidden;}
+.topbar{
+  padding:14px 28px;border-bottom:1px solid var(--border);
+  background:var(--surface);
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:20;box-shadow:var(--shadow-sm);
+}
+.topbar-title{font-size:16px;font-weight:800;color:var(--text);}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.top-date{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+
+.content{flex:1;overflow-y:auto;padding:28px;max-width:960px;width:100%;}
+
+/* ═══════════════════════════════
+   COMPONENTS
+═══════════════════════════════ */
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.ph-title{font-size:18px;font-weight:800;color:var(--text);}
+
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);
+  padding:18px 20px;margin-bottom:10px;transition:.2s;
+}
+.card:hover{border-color:var(--orange-bd);box-shadow:var(--shadow-sm);}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px;}
+.card-title{font-size:15px;font-weight:700;color:var(--text);}
+.card-meta{font-size:11px;color:var(--muted);margin-top:3px;font-family:'JetBrains Mono',monospace;}
+.card-body{font-size:13px;color:var(--text2);line-height:1.7;}
+
+/* Tags */
+.tag{display:inline-flex;align-items:center;padding:2px 9px;border-radius:20px;
+  font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;}
+.tag-orange{background:var(--orange-lt);color:var(--orange);}
+.tag-red{background:var(--red-lt);color:var(--red);}
+.tag-green{background:var(--green-lt);color:var(--green);}
+.tag-blue{background:var(--blue-lt);color:var(--blue);}
+.tag-yellow{background:var(--yellow-lt);color:var(--yellow);}
+.tag-gray{background:var(--surface2);color:var(--muted);}
+.tag-dark{background:var(--dark);color:#fff;}
+
+.empty{text-align:center;padding:60px 20px;color:var(--muted);}
+.empty .e-ico{font-size:44px;margin-bottom:14px;opacity:.6;}
+.empty p{font-size:14px;}
+
+.form-box{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);
+  padding:20px 24px;margin-bottom:20px;
+}
+.form-box h3{font-size:15px;font-weight:700;margin-bottom:16px;
+  padding-bottom:12px;border-bottom:1px solid var(--border);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+hr{border:none;border-top:1px solid var(--border);margin:20px 0;}
+
+/* Spaces */
+.spaces-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;margin-bottom:20px;}
+.space-card{
+  background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rl);
+  padding:18px 12px;text-align:center;cursor:pointer;transition:.2s;user-select:none;
+}
+.space-card:hover{border-color:var(--orange);transform:translateY(-2px);box-shadow:0 6px 20px rgba(200,94,15,.12);}
+.space-card.occ{border-color:var(--red-lt);background:var(--red-lt);cursor:default;}
+.space-card.occ:hover{transform:none;box-shadow:none;}
+.sp-ico{font-size:28px;margin-bottom:7px;}
+.sp-name{font-size:12px;font-weight:700;color:var(--text);}
+.sp-stat{font-size:10px;color:var(--muted);margin-top:3px;font-family:'JetBrains Mono',monospace;}
+
+/* Classrooms / Groups */
+.rooms-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:20px;}
+.room-card{
+  background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);
+  padding:13px;cursor:pointer;transition:.2s;
+}
+.room-card:hover{border-color:var(--orange);}
+.room-card.noted{border-color:var(--yellow);background:var(--yellow-lt);}
+.room-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px;}
+.room-note{font-size:10px;color:var(--muted);line-height:1.4;}
+
+/* Schedule groups */
+.gsec{margin-bottom:24px;}
+.gsec-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--muted);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border);}
+.groups-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:7px;}
+.group-card{
+  background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);
+  padding:11px;cursor:pointer;transition:.2s;text-align:center;
+}
+.group-card:hover{border-color:var(--orange);}
+.group-card.has-img{border-color:var(--green);background:var(--green-lt);}
+.group-card.has-abs{border-color:var(--yellow);}
+.group-card.has-both{border-color:var(--orange);background:var(--orange-lt);}
+.group-name{font-size:14px;font-weight:800;color:var(--text);}
+.group-sub{font-size:10px;color:var(--muted);margin-top:3px;font-family:'JetBrains Mono',monospace;}
+
+/* Image preview */
+.img-preview{
+  background:var(--surface2);border:1.5px dashed var(--border2);border-radius:var(--r);
+  min-height:120px;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;margin-bottom:12px;position:relative;
+}
+.img-preview img{max-width:100%;max-height:500px;object-fit:contain;display:block;}
+.img-preview .no-img{color:var(--muted);font-size:13px;text-align:center;padding:24px;line-height:1.6;}
+.img-preview.clickable{cursor:pointer;transition:.2s;}
+.img-preview.clickable:hover{border-color:var(--orange);background:var(--orange-lt);}
+.img-overlay{position:absolute;top:8px;right:8px;}
+
+/* Comments */
+.cmt-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:8px 20px;}
+.cmt{display:flex;gap:10px;padding:13px 0;border-bottom:1px solid var(--border);}
+.cmt:last-child{border-bottom:none;}
+.cmt-av{width:32px;height:32px;border-radius:50%;background:var(--orange-lt);border:1px solid var(--orange-bd);
+  display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.cmt-author{font-size:13px;font-weight:700;}
+.cmt-time{font-size:10px;color:var(--muted);margin-left:6px;font-family:'JetBrains Mono',monospace;}
+.cmt-to{background:var(--blue-lt);color:var(--blue);font-size:9px;font-weight:700;padding:1px 7px;
+  border-radius:10px;margin-left:6px;text-transform:uppercase;letter-spacing:.05em;}
+.cmt-subj{font-size:12px;font-weight:700;color:var(--orange);margin-top:3px;}
+.cmt-body{font-size:12px;color:var(--text2);margin-top:2px;line-height:1.5;}
+
+/* Events */
+.ev-card{
+  background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--orange);
+  border-radius:var(--rl);padding:16px 20px;margin-bottom:10px;transition:.2s;
+}
+.ev-card:hover{box-shadow:var(--shadow-sm);}
+
+/* Modal */
+.modal-ov{position:fixed;inset:0;background:rgba(26,20,16,.55);z-index:200;
+  display:flex;align-items:center;justify-content:center;padding:20px;}
+.modal-ov.hidden{display:none;}
+.modal{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);
+  padding:26px 30px;width:100%;max-width:500px;box-shadow:var(--shadow-lg);
+  animation:fadeUp .22s ease;max-height:90vh;overflow-y:auto;
+}
+.modal h3{font-size:17px;font-weight:800;margin-bottom:18px;
+  padding-bottom:12px;border-bottom:1px solid var(--border);}
+.modal-acts{display:flex;gap:8px;margin-top:18px;}
+.modal-acts .btn{flex:1;}
+
+/* Absence item */
+.abs-item{background:var(--yellow-lt);border:1px solid var(--orange-bd);border-radius:var(--r);
+  padding:9px 12px;margin-bottom:7px;font-size:12px;display:flex;align-items:flex-start;gap:8px;}
+.abs-item .abs-body{flex:1;}
+.abs-item strong{color:var(--text);font-weight:700;}
+
+/* Toast */
+.toast-wrap{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:7px;}
+.toast{
+  background:var(--dark);color:#fff;border-radius:var(--r);
+  padding:11px 16px;font-size:13px;display:flex;align-items:center;gap:9px;
+  box-shadow:var(--shadow-lg);animation:slideIn .28s ease;max-width:300px;
+  border-left:3px solid var(--orange);
+}
+@keyframes slideIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+.toast.ok{border-left-color:var(--green);}
+.toast.err{border-left-color:var(--red);}
+.toast.warn{border-left-color:var(--yellow);}
+
+/* File upload button */
+.upload-btn{
+  display:inline-flex;align-items:center;gap:7px;padding:9px 16px;
+  background:var(--orange-lt);border:1.5px dashed var(--orange);border-radius:var(--r);
+  color:var(--orange);font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;
+  cursor:pointer;transition:.2s;width:100%;justify-content:center;
+}
+.upload-btn:hover{background:var(--orange);color:#fff;}
+
+@media(max-width:680px){.sidebar{display:none}.content{padding:16px}.form-row{grid-template-columns:1fr}.topbar{padding:12px 16px}}
+</style>
+</head>
+<body>
+
+<!-- ═══════ LOGIN ═══════ -->
+<div id="loginScreen" class="screen active">
+  <div style="width:100%">
+    <div class="l-badge">
+      <div class="ico">🏫</div>
+      <div class="text">
+        <h2>Prefecto Virtual</h2>
+        <p>bachilleresdesonora.edu.mx</p>
+      </div>
+    </div>
+
+    <div class="l-card">
+      <h1 id="lTitle">Iniciar sesión</h1>
+      <p class="l-sub" id="lSub">Accede con tu correo institucional</p>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('student')">🎒 Alumno</button>
+        <button class="tab-btn" onclick="switchTab('teacher')">👨‍🏫 Maestro</button>
+      </div>
+
+      <!-- ALUMNO -->
+      <div id="tabStudent">
+        <div class="info-box">
+          ⚠️ <span>Solo se aceptan correos <strong>@bachilleresdesonora.edu.mx</strong>. Regístrate la primera vez o inicia sesión con tu cuenta.</span>
+        </div>
+        <div class="err-box" id="stErr"></div>
+        <div class="fg">
+          <label>Correo institucional</label>
+          <input type="email" id="stEmail" placeholder="alumno@bachilleresdesonora.edu.mx" autocomplete="email">
+          <div class="hint">Debe terminar en @bachilleresdesonora.edu.mx</div>
+        </div>
+        <div class="fg">
+          <label>Contraseña</label>
+          <input type="password" id="stPass" placeholder="Mínimo 8 caracteres" autocomplete="current-password">
+        </div>
+        <button class="btn btn-orange btn-full" onclick="loginUser('student')">Iniciar sesión</button>
+        <div class="auth-toggle">¿Primera vez? <a onclick="showRegister('student')">Crear cuenta →</a></div>
+      </div>
+
+      <!-- MAESTRO -->
+      <div id="tabTeacher" style="display:none">
+        <div class="info-box">
+          🔑 <span>Necesitas correo institucional, contraseña y la <strong>clave docente</strong> proporcionada por la dirección.</span>
+        </div>
+        <div class="err-box" id="tcErr"></div>
+        <div class="fg">
+          <label>Correo institucional</label>
+          <input type="email" id="tcEmail" placeholder="maestro@bachilleresdesonora.edu.mx" autocomplete="email">
+        </div>
+        <div class="fg">
+          <label>Contraseña</label>
+          <input type="password" id="tcPass" placeholder="Contraseña de tu cuenta" autocomplete="current-password">
+        </div>
+        <div class="fg">
+          <label>Clave docente</label>
+          <input type="password" id="tcKey" placeholder="Proporcionada por la dirección">
+          <div class="hint">Si no la tienes, contacta a la dirección del plantel</div>
+        </div>
+        <button class="btn btn-dark btn-full" onclick="loginUser('teacher')">Ingresar como Maestro →</button>
+        <div class="auth-toggle">¿Primera vez? <a onclick="showRegister('teacher')">Crear cuenta →</a></div>
+      </div>
+    </div>
+
+    <!-- REGISTRO (oculto por defecto) -->
+    <div id="registerCard" class="l-card" style="display:none;margin-top:12px">
+      <h1 id="rTitle">Crear cuenta</h1>
+      <p class="l-sub">Regístrate con tu correo institucional real</p>
+      <div class="err-box" id="rErr"></div>
+      <div class="fg">
+        <label>Nombre completo</label>
+        <input type="text" id="rName" placeholder="Ej. María González López">
+      </div>
+      <div class="fg">
+        <label>Correo institucional</label>
+        <input type="email" id="rEmail" placeholder="correo@bachilleresdesonora.edu.mx">
+      </div>
+      <div class="fg">
+        <label>Contraseña</label>
+        <input type="password" id="rPass" placeholder="Mínimo 8 caracteres">
+      </div>
+      <div class="fg">
+        <label>Confirmar contraseña</label>
+        <input type="password" id="rPass2" placeholder="Repite tu contraseña">
+      </div>
+      <div class="fg" id="rKeyField" style="display:none">
+        <label>Clave docente</label>
+        <input type="password" id="rKey" placeholder="Clave proporcionada por la dirección">
+      </div>
+      <button class="btn btn-orange btn-full" onclick="doRegister()">Crear cuenta →</button>
+      <div class="auth-toggle"><a onclick="hideRegister()">← Volver a iniciar sesión</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ APP ═══════ -->
+<div id="appScreen" class="screen">
+  <aside class="sidebar">
+    <div class="sb-top">
+      <div class="sb-logo">
+        <div class="ico">🏫</div>
+        <div class="txt">Prefecto Virtual<span>Bachilleres de Sonora</span></div>
+      </div>
+      <div class="chip" id="roleBadge"></div>
+    </div>
+    <nav class="sb-nav" id="navMenu"></nav>
+    <div class="sb-foot">
+      <div class="sb-user">
+        <strong id="sbName"></strong>
+        <span id="sbEmail"></span>
+      </div>
+      <button class="btn-logout" onclick="logout()">↩ Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <span class="topbar-title" id="topTitle">Avisos</span>
+      <div class="topbar-right">
+        <span class="top-date" id="topDate"></span>
+      </div>
+    </div>
+    <div class="content" id="mainContent"></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-ov hidden" id="modalOv">
+  <div class="modal">
+    <h3 id="mTitle"></h3>
+    <div id="mBody"></div>
+    <div class="modal-acts" id="mActs"></div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* ═══════════════════════════════════
+   CONSTANTS
+═══════════════════════════════════ */
+const DOMAIN  = 'bachilleresdesonora.edu.mx';
+const TC_KEY  = 'PVBS-2025#Doc';   // Clave docente
+
+const SPACES = [
+  {id:'cancha-central',name:'Cancha Central',  icon:'🏀'},
+  {id:'cancha-trasera',name:'Cancha Trasera',  icon:'⚽'},
+  {id:'biblioteca',    name:'Biblioteca',       icon:'📚'},
+  {id:'auditorio',     name:'Auditorio',         icon:'🎭'},
+  {id:'cancha-tierra', name:'Cancha de Tierra',  icon:'🏐'},
+];
+
+// Classrooms = same IDs as groups
+const GROUPS = {
+  '1er Sem – Matutino':  ['201m','202m','203m','204m','205m','206m'],
+  '1er Sem – Vespertino':['201v','202v','203v'],
+  '3er Sem – Matutino':  ['401m','402m','403m','404m'],
+  '3er Sem – Vespertino':['401v','402v','403v'],
+  '5to Sem – Matutino':  ['601m','602m','603m','604m'],
+  '5to Sem – Vespertino':['601v','602v','603v'],
+};
+
+// All group IDs flat
+const ALL_GROUPS = Object.values(GROUPS).flat();
+
+// Time slots 07:00–21:00 every 30 min
+const SLOTS=[];
+for(let h=7;h<21;h++){SLOTS.push(pad(h)+':00');SLOTS.push(pad(h)+':30');}
+SLOTS.push('21:00');
+function pad(n){return String(n).padStart(2,'0');}
+
+/* ═══════════════════════════════════
+   AUTH / STORAGE
+═══════════════════════════════════ */
+let CU = null; // current user object
+let REG_ROLE = 'student'; // role being registered
+
+// Simple hash (not cryptographic, but adds friction)
+function simpleHash(str){
+  let h=0;
+  for(let i=0;i<str.length;i++){h=Math.imul(31,h)+str.charCodeAt(i)|0;}
+  return h.toString(16);
+}
+
+function sv(k,v){try{localStorage.setItem('pv3_'+k,JSON.stringify(v));}catch(e){}}
+function ld(k,d){try{const r=localStorage.getItem('pv3_'+k);return r!=null?JSON.parse(r):d;}catch(e){return d;}}
+
+// User store: {email: {name, passHash, role, createdAt}}
+const getUsers  = ()=>ld('users',{});
+const setUsers  = v=>sv('users',v);
+const getAnn    = ()=>ld('ann',[]);   const setAnn  = v=>sv('ann',v);
+const getBooks  = ()=>ld('books',[]); const setBk   = v=>sv('books',v);
+const getNotes  = ()=>ld('notes',{}); const setNts  = v=>sv('notes',v);
+const getCmts   = ()=>ld('cmts',[]);  const setCmts = v=>sv('cmts',v);
+const getEvts   = ()=>ld('evts',[]);  const setEvts = v=>sv('evts',v);
+const getSched  = ()=>ld('sched',{}); const setSched= v=>sv('sched',v);
+const getExam   = ()=>ld('exam',null);const setExam = v=>sv('exam',v);
+
+/* ═══════════════════════════════════
+   LOGIN / REGISTER UI
+═══════════════════════════════════ */
+let activeTab = 'student';
+
+function switchTab(t){
+  activeTab=t;
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>
+    b.classList.toggle('active',(i===0&&t==='student')||(i===1&&t==='teacher')));
+  g('tabStudent').style.display = t==='student'?'block':'none';
+  g('tabTeacher').style.display = t==='teacher'?'block':'none';
+  g('registerCard').style.display='none';
+}
+
+function showRegister(role){
+  REG_ROLE = role;
+  g('rKeyField').style.display = role==='teacher'?'block':'none';
+  g('rTitle').textContent = role==='teacher'?'Crear cuenta – Maestro':'Crear cuenta – Alumno';
+  g('rErr').style.display='none';
+  g('registerCard').style.display='block';
+  g('registerCard').scrollIntoView({behavior:'smooth'});
+}
+
+function hideRegister(){
+  g('registerCard').style.display='none';
+}
+
+function doRegister(){
+  const name   = v('rName');
+  const email  = v('rEmail').toLowerCase();
+  const pass   = v('rPass');
+  const pass2  = v('rPass2');
+  const keyInp = v('rKey');
+  const err    = g('rErr');
+
+  if(!name)          { showErr(err,'Ingresa tu nombre completo.');return; }
+  if(!email.endsWith('@'+DOMAIN)) { showErr(err,'El correo debe ser @'+DOMAIN);return; }
+  if(pass.length<8)  { showErr(err,'La contraseña debe tener al menos 8 caracteres.');return; }
+  if(pass!==pass2)   { showErr(err,'Las contraseñas no coinciden.');return; }
+  if(REG_ROLE==='teacher'&&keyInp!==TC_KEY){ showErr(err,'Clave docente incorrecta. Solicítala a la dirección.');return; }
+
+  const users=getUsers();
+  if(users[email])   { showErr(err,'Ya existe una cuenta con ese correo. Inicia sesión.');return; }
+
+  users[email]={name, passHash:simpleHash(pass+email), role:REG_ROLE, createdAt:now()};
+  setUsers(users);
+  toast('Cuenta creada ✅ Ahora inicia sesión','ok');
+  hideRegister();
+
+  // Pre-fill login
+  if(REG_ROLE==='student'){ g('stEmail').value=email; }
+  else { g('tcEmail').value=email; }
+}
+
+function loginUser(role){
+  let email, pass, errEl;
+  if(role==='student'){
+    email  = v('stEmail').toLowerCase();
+    pass   = g('stPass').value;
+    errEl  = g('stErr');
+  } else {
+    email  = v('tcEmail').toLowerCase();
+    pass   = g('tcPass').value;
+    const key = g('tcKey').value;
+    errEl  = g('tcErr');
+    if(key!==TC_KEY){ showErr(errEl,'Clave docente incorrecta.');return; }
+  }
+
+  if(!email.endsWith('@'+DOMAIN)){ showErr(errEl,'El correo debe ser @'+DOMAIN);return; }
+  if(!pass){ showErr(errEl,'Ingresa tu contraseña.');return; }
+
+  const users=getUsers();
+  const user=users[email];
+  if(!user){ showErr(errEl,'No existe cuenta con ese correo. Regístrate primero.');return; }
+  if(user.role!==role){ showErr(errEl,'Este correo está registrado como '+(user.role==='teacher'?'maestro':'alumno')+'. Usa la pestaña correcta.');return; }
+  if(user.passHash!==simpleHash(pass+email)){ showErr(errEl,'Contraseña incorrecta.');return; }
+
+  errEl.style.display='none';
+  CU={email, role:user.role, name:user.name};
+  startApp();
+}
+
+function showErr(el,msg){ el.textContent=msg; el.style.display='block'; }
+
+function logout(){
+  CU=null;
+  g('appScreen').classList.remove('active');
+  g('loginScreen').classList.add('active');
+  ['stEmail','stPass','tcEmail','tcPass','tcKey'].forEach(id=>g(id).value='');
+  g('stErr').style.display='none';
+  g('tcErr').style.display='none';
+}
+
+/* ═══════════════════════════════════
+   BOOT
+═══════════════════════════════════ */
+function startApp(){
+  if('Notification'in window&&Notification.permission==='default')
+    Notification.requestPermission();
+
+  g('loginScreen').classList.remove('active');
+  g('appScreen').classList.add('active');
+
+  const isT = CU.role==='teacher';
+  g('sbName').textContent  = CU.name;
+  g('sbEmail').textContent = CU.email;
+  g('topDate').textContent = new Date().toLocaleDateString('es-MX',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+
+  const badge = g('roleBadge');
+  badge.textContent = isT?'👨‍🏫 Maestro':'🎒 Alumno';
+  badge.className   = 'chip '+(isT?'chip-orange':'chip-light');
+
+  const nav = isT ? [
+    {id:'ann',   icon:'📢',label:'Avisos'},
+    {id:'spaces',icon:'📍',label:'Espacios'},
+    {id:'rooms', icon:'🚪',label:'Salones'},
+    {id:'sched', icon:'📅',label:'Horarios'},
+    {id:'evts',  icon:'🗓',label:'Eventos'},
+    {id:'cmts',  icon:'💬',label:'Comentarios'},
+  ] : [
+    {id:'ann',   icon:'📢',label:'Avisos'},
+    {id:'spaces',icon:'📍',label:'Espacios'},
+    {id:'rooms', icon:'🚪',label:'Salones'},
+    {id:'sched', icon:'📅',label:'Horarios'},
+    {id:'evts',  icon:'🗓',label:'Eventos'},
+    {id:'cmts',  icon:'💬',label:'Comentar'},
+  ];
+
+  g('navMenu').innerHTML = nav.map(n=>`
+    <div class="nav-item" id="nav-${n.id}" onclick="switchPanel('${n.id}')">
+      <span class="ni">${n.icon}</span>${n.label}
+    </div>`).join('');
+
+  switchPanel('ann');
+}
+
+/* ═══════════════════════════════════
+   PANEL ROUTER
+═══════════════════════════════════ */
+const TITLES={ann:'Tablero de Avisos',spaces:'Reservar Espacios',rooms:'Salones',sched:'Horarios',evts:'Eventos',cmts:'Comentarios'};
+
+function switchPanel(id){
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  const ni=g('nav-'+id); if(ni) ni.classList.add('active');
+  g('topTitle').textContent = TITLES[id]||id;
+  g('mainContent').innerHTML = '';
+  ({ann:pAnn, spaces:pSpaces, rooms:pRooms, sched:pSched, evts:pEvts, cmts:pCmts})[id]?.();
+}
+
+/* ═══════════════════════════════════
+   PANEL: AVISOS
+═══════════════════════════════════ */
+function pAnn(){
+  const isT = CU.role==='teacher';
+  const list = getAnn();
+  let h = '';
+
+  if(isT){
+    h += `<div class="form-box"><h3>📢 Publicar nuevo aviso</h3>
+      <div class="fg"><label>Título</label><input type="text" id="aTitle" placeholder="Ej. Suspensión de actividades el viernes"></div>
+      <div class="fg"><label>Mensaje</label><textarea id="aBody" placeholder="Escribe el aviso completo aquí…"></textarea></div>
+      <div class="form-row">
+        <div class="fg"><label>Tipo</label><select id="aType">
+          <option>General</option><option>Urgente</option><option>Cambio de Horario</option>
+          <option>Evento</option><option>Actividad Extracurricular</option>
+        </select></div>
+        <div class="fg"><label>Dirigido a</label><select id="aTarget">
+          <option>Todos</option><option>Alumnos</option><option>Maestros</option>
+        </select></div>
+      </div>
+      <button class="btn btn-orange" onclick="doAnn()">Publicar aviso 📢</button>
+    </div><hr>`;
+  }
+
+  h += `<div class="ph"><span class="ph-title">Avisos publicados</span><span class="tag tag-gray">${list.length}</span></div>`;
+
+  if(!list.length){
+    h += `<div class="empty"><div class="e-ico">📭</div><p>No hay avisos aún. El tablero está en blanco.</p></div>`;
+  } else {
+    [...list].reverse().forEach(a=>{
+      const tc = a.type==='Urgente'?'tag-red':a.type==='Cambio de Horario'?'tag-yellow':a.type==='Evento'?'tag-blue':'tag-gray';
+      h += `<div class="card"><div class="card-top">
+        <div><div class="card-title">${esc(a.title)}</div>
+          <div class="card-meta">${esc(a.author)} · ${a.date} · Para: ${a.target}</div></div>
+        <div style="display:flex;gap:6px;align-items:center;flex-shrink:0">
+          <span class="tag ${tc}">${a.type}</span>
+          ${isT?`<button class="btn btn-danger btn-sm" onclick="delAnn('${a.id}')">×</button>`:''}
+        </div>
+      </div><div class="card-body">${esc(a.body)}</div></div>`;
+    });
+  }
+  g('mainContent').innerHTML = h;
+}
+
+function doAnn(){
+  const title=v('aTitle'), body=v('aBody');
+  if(!title||!body){ toast('Completa título y mensaje','err'); return; }
+  const l=getAnn();
+  l.push({id:uid(),title,body,type:g('aType').value,target:g('aTarget').value,author:CU.name,date:now()});
+  setAnn(l); toast('Aviso publicado ✅','ok'); pAnn();
+}
+
+function delAnn(id){ setAnn(getAnn().filter(a=>a.id!==id)); toast('Eliminado','warn'); pAnn(); }
+
+/* ═══════════════════════════════════
+   PANEL: ESPACIOS
+═══════════════════════════════════ */
+function pSpaces(){
+  const isT  = CU.role==='teacher';
+  const books= getBooks();
+  const td   = todayStr();
+  let h = '';
+
+  if(isT){
+    h += `<p style="color:var(--muted);font-size:13px;margin-bottom:16px">
+      Selecciona el espacio. Horario disponible: <strong style="color:var(--orange)">07:00 – 21:00</strong>
+    </p><div class="spaces-grid">`;
+    SPACES.forEach(s=>{
+      const todayB = books.filter(b=>b.sid===s.id&&b.date===td);
+      const busy   = todayB.length>0;
+      h += `<div class="space-card ${busy?'occ':''}" onclick="${busy?'':` openBookSp('${s.id}')`}">
+        <div class="sp-ico">${s.icon}</div>
+        <div class="sp-name">${s.name}</div>
+        <div class="sp-stat">${busy?`🔴 ${todayB.length} reserva(s) hoy`:'🟢 Disponible'}</div>
+      </div>`;
+    });
+    h += `</div><hr>`;
+  }
+
+  h += `<div class="ph"><span class="ph-title">Reservas de hoy</span></div>`;
+  const todayB = books.filter(b=>b.date===td).sort((a,b)=>a.start.localeCompare(b.start));
+  if(!todayB.length){
+    h += `<div class="empty"><div class="e-ico">📅</div><p>Sin reservas para hoy.</p></div>`;
+  } else {
+    todayB.forEach(b=>{
+      const sp=SPACES.find(s=>s.id===b.sid);
+      h += `<div class="card"><div class="card-top">
+        <div><div class="card-title">${sp?.icon} ${sp?.name}</div>
+          <div class="card-meta">⏰ ${b.start} – ${b.end} · ${esc(b.teacher)}</div></div>
+        ${isT&&b.teacher===CU.name?`<button class="btn btn-danger btn-sm" onclick="delBook('${b.id}')">Cancelar</button>`:''}
+      </div><div class="card-body">${esc(b.just)}</div></div>`;
+    });
+  }
+
+  const fut = books.filter(b=>b.date>td).sort((a,b)=>a.date.localeCompare(b.date)||a.start.localeCompare(b.start));
+  if(fut.length){
+    h += `<hr><div class="ph"><span class="ph-title" style="font-size:15px">Próximas reservas</span></div>`;
+    fut.forEach(b=>{
+      const sp=SPACES.find(s=>s.id===b.sid);
+      h += `<div class="card"><div class="card-top">
+        <div><div class="card-title">${sp?.icon} ${sp?.name}</div>
+          <div class="card-meta">📅 ${b.date} · ⏰ ${b.start} – ${b.end} · ${esc(b.teacher)}</div></div>
+        ${isT&&b.teacher===CU.name?`<button class="btn btn-danger btn-sm" onclick="delBook('${b.id}')">Cancelar</button>`:''}
+      </div><div class="card-body">${esc(b.just)}</div></div>`;
+    });
+  }
+  g('mainContent').innerHTML = h;
+}
+
+function openBookSp(sid){
+  const sp = SPACES.find(s=>s.id===sid);
+  openModal(`Reservar: ${sp.icon} ${sp.name}`,`
+    <div class="fg"><label>Fecha</label><input type="date" id="bDate" value="${todayStr()}" min="${todayStr()}"></div>
+    <div class="form-row">
+      <div class="fg"><label>Hora inicio</label><select id="bStart">${SLOTS.slice(0,-1).map(s=>`<option>${s}</option>`).join('')}</select></div>
+      <div class="fg"><label>Hora fin</label><select id="bEnd">${SLOTS.slice(1).map((s,i)=>`<option${i===0?' selected':''}>${s}</option>`).join('')}</select></div>
+    </div>
+    <div class="fg"><label>Justificación (obligatoria)</label><textarea id="bJust" placeholder="Describe la actividad o evento…"></textarea></div>
+  `,[
+    {label:'Reservar',cls:'btn-orange',action:()=>{
+      const date=v('bDate'), start=g('bStart').value, end=g('bEnd').value, just=v('bJust');
+      if(!date||!just){ toast('Completa todos los campos','err'); return; }
+      if(start>=end){ toast('La hora fin debe ser mayor al inicio','err'); return; }
+      const bks=getBooks();
+      if(bks.find(b=>b.sid===sid&&b.date===date&&!(end<=b.start||start>=b.end))){
+        toast('Conflicto de horario en ese espacio','err'); return;
+      }
+      bks.push({id:uid(),sid,date,start,end,just,teacher:CU.name});
+      setBk(bks); closeModal(); toast('Espacio reservado ✅','ok'); pSpaces();
+    }},
+    {label:'Cancelar',cls:'btn-ghost',action:closeModal},
+  ]);
+}
+
+function delBook(id){ setBk(getBooks().filter(b=>b.id!==id)); toast('Reserva cancelada','warn'); pSpaces(); }
+
+/* ═══════════════════════════════════
+   PANEL: SALONES  (mismos IDs que grupos)
+═══════════════════════════════════ */
+function pRooms(){
+  const isT  = CU.role==='teacher';
+  const notes= getNotes();
+  let h = `<p style="color:var(--muted);font-size:13px;margin-bottom:16px">
+    ${isT?'Haz clic en un salón para agregar o actualizar su anotación.':'Consulta el estado de cada salón.'}
+  </p>`;
+
+  // Same section/group layout
+  Object.entries(GROUPS).forEach(([sem,grps])=>{
+    h += `<div class="gsec"><div class="gsec-title">${sem}</div><div class="rooms-grid">`;
+    grps.forEach(r=>{
+      const n = notes[r];
+      h += `<div class="room-card ${n?'noted':''}" onclick="${isT?`openRoom('${r}')`:`viewRoom('${r}')`}">
+        <div class="room-name">🚪 ${r.toUpperCase()}</div>
+        <div class="room-note">${n?`📌 ${esc(n.text).substring(0,40)}${n.text.length>40?'…':''}${n.time?' · '+esc(n.time):''}`:'Sin anotación'}</div>
+      </div>`;
+    });
+    h += `</div></div>`;
+  });
+  g('mainContent').innerHTML = h;
+}
+
+function openRoom(r){
+  const ex = getNotes()[r];
+  openModal(`Salón ${r.toUpperCase()}`,`
+    <div class="fg"><label>Anotación / Estado del salón</label>
+      <textarea id="rNote" placeholder="Ej. Reservado – Examen parcial grupo ${r} 10:00-12:00">${ex?esc(ex.text):''}</textarea></div>
+    <div class="fg"><label>Horario</label>
+      <input type="text" id="rTime" placeholder="Ej. 10:00 – 12:00" value="${ex?esc(ex.time):''}"></div>
+  `,[
+    {label:ex?'Actualizar':'Guardar',cls:'btn-orange',action:()=>{
+      const text=v('rNote'); if(!text){ toast('Escribe una anotación','err'); return; }
+      const ns=getNotes(); ns[r]={text,time:v('rTime'),author:CU.name,updated:now()};
+      setNts(ns); closeModal(); toast('Guardado ✅','ok'); pRooms();
+    }},
+    ex?{label:'Borrar nota',cls:'btn-danger',action:()=>{
+      const ns=getNotes(); delete ns[r]; setNts(ns); closeModal(); toast('Borrado','warn'); pRooms();
+    }}:{label:'Cancelar',cls:'btn-ghost',action:closeModal},
+  ]);
+}
+
+function viewRoom(r){
+  const n = getNotes()[r];
+  openModal(`Salón ${r.toUpperCase()}`,
+    n ? `<div style="line-height:1.7">
+          <p><strong>Estado:</strong> ${esc(n.text)}</p>
+          ${n.time?`<p style="margin-top:8px"><strong>Horario:</strong> ${esc(n.time)}</p>`:''}
+          <p style="margin-top:10px;font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace">
+            Actualizado por ${esc(n.author)} · ${n.updated}</p></div>`
+      : `<div class="empty" style="padding:16px 0"><p>Sin anotación para este salón.</p></div>`,
+    [{label:'Cerrar',cls:'btn-ghost',action:closeModal}]
+  );
+}
+
+/* ═══════════════════════════════════
+   PANEL: HORARIOS
+═══════════════════════════════════ */
+function pSched(){
+  const isT  = CU.role==='teacher';
+  const sched= getSched();
+  const exam = getExam();
+  let h = '';
+
+  /* ── Examen ── */
+  h += `<div class="form-box"><h3>📋 Horario de Exámenes <span class="tag tag-orange" style="margin-left:8px;vertical-align:middle">Único – todos los grupos</span></h3>`;
+  if(exam && exam.imgData){
+    h += `<div class="img-preview ${isT?'clickable':''}" id="examPreview" ${isT?`onclick="uploadExam()"`:''}>
+      <img src="${exam.imgData}" alt="Horario de exámenes">
+      ${isT?`<span class="tag tag-yellow img-overlay">🔄 Cambiar imagen</span>`:''}
+    </div>
+    <p style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace">
+      Actualizado por ${esc(exam.updatedBy)} · ${exam.updatedAt}</p>
+    ${isT?`<div style="margin-top:10px;display:flex;gap:8px">
+      <label class="upload-btn" id="examUploadLbl">📤 Cambiar imagen</label>
+      <button class="btn btn-danger btn-sm" onclick="delExam()">Eliminar</button>
+    </div>`:''}`;
+  } else {
+    if(isT){
+      h += `<label class="upload-btn" id="examUploadLbl">📤 Subir horario de exámenes (.png / .jpg)</label>`;
+    } else {
+      h += `<div class="empty" style="padding:20px 0"><p>El horario de exámenes aún no ha sido publicado.</p></div>`;
+    }
+  }
+  h += `</div><hr>`;
+
+  /* ── Grupos ── */
+  h += `<div class="ph"><span class="ph-title">Horarios por Grupo</span></div>`;
+  Object.entries(GROUPS).forEach(([sem,grps])=>{
+    h += `<div class="gsec"><div class="gsec-title">${sem}</div><div class="groups-grid">`;
+    grps.forEach(grp=>{
+      const gs    = sched[grp]||{};
+      const hasImg= !!gs.imgData;
+      const abs   = gs.absences||[];
+      const hasAbs= abs.length>0;
+      const cls   = hasImg&&hasAbs?'has-both':hasImg?'has-img':hasAbs?'has-abs':'';
+      h += `<div class="group-card ${cls}" onclick="openGroup('${grp}')">
+        <div class="group-name">${grp.toUpperCase()}</div>
+        <div class="group-sub">${hasImg?'📷 Con horario':'Sin horario'}${hasAbs?' · ⚠️'+abs.length:''}</div>
+      </div>`;
+    });
+    h += `</div></div>`;
+  });
+
+  g('mainContent').innerHTML = h;
+
+  // Attach exam upload handler AFTER render
+  if(isT){
+    attachFileHandler('examUploadLbl', file=>{
+      readImg(file, data=>{
+        setExam({imgData:data, updatedBy:CU.name, updatedAt:now()});
+        toast('Horario de exámenes actualizado ✅','ok');
+        pSched();
+      });
+    });
+  }
+}
+
+function delExam(){ setExam(null); toast('Imagen eliminada','warn'); pSched(); }
+
+function openGroup(grp){
+  const isT  = CU.role==='teacher';
+  const sched= getSched();
+  const gs   = sched[grp]||{imgData:null,absences:[]};
+  const abs  = gs.absences||[];
+
+  let bh = '';
+
+  // Image section
+  bh += `<div style="margin-bottom:16px">
+    <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px">Horario del grupo</div>`;
+  if(gs.imgData){
+    bh += `<div class="img-preview"><img src="${gs.imgData}" alt="Horario ${grp}"></div>
+      <p style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-bottom:8px">
+        Subido por ${esc(gs.updatedBy||'–')} · ${gs.updatedAt||'–'}</p>`;
+  } else {
+    bh += `<div class="img-preview"><div class="no-img">Sin horario subido para este grupo.</div></div>`;
+  }
+  if(isT){
+    bh += `<div style="display:flex;gap:8px;margin-bottom:4px">
+      <label class="upload-btn" id="groupUploadLbl" style="flex:1">
+        ${gs.imgData?'🔄 Cambiar imagen':'📤 Subir horario (.png / .jpg)'}
+      </label>
+      ${gs.imgData?`<button class="btn btn-danger btn-sm" onclick="delGroupImg('${grp}')">Eliminar</button>`:''}
+    </div>`;
+  }
+  bh += `</div>`;
+
+  // Absences
+  bh += `<div style="border-top:1px solid var(--border);padding-top:14px">
+    <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px">⚠️ Faltas avisadas</div>`;
+
+  if(abs.length){
+    abs.forEach((a,i)=>{
+      bh += `<div class="abs-item">
+        <div class="abs-body">
+          <strong>${esc(a.teacher)}</strong> · <span style="font-family:'JetBrains Mono',monospace;font-size:10px">${a.date}</span><br>
+          <span style="color:var(--text2)">${esc(a.note)}</span>
+        </div>
+        ${isT?`<button class="btn btn-danger btn-xs" onclick="delAbs('${grp}',${i})">×</button>`:''}
+      </div>`;
+    });
+  } else {
+    bh += `<p style="font-size:12px;color:var(--muted)">Sin faltas avisadas para este grupo.</p>`;
+  }
+
+  if(isT){
+    bh += `<div style="margin-top:14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:14px">
+      <div style="font-size:12px;font-weight:700;margin-bottom:10px">+ Agregar aviso de falta</div>
+      <div class="fg"><label>Nota</label><input type="text" id="absNote" placeholder="Ej. No habrá clase – capacitación docente"></div>
+      <div class="fg"><label>Fecha</label><input type="date" id="absDate" value="${todayStr()}"></div>
+      <button class="btn btn-orange btn-sm" onclick="addAbs('${grp}')">Agregar aviso</button>
+    </div>`;
+  }
+  bh += `</div>`;
+
+  openModal(`Grupo ${grp.toUpperCase()}`, bh,
+    [{label:'Cerrar',cls:'btn-ghost',action:closeModal}]
+  );
+
+  // Attach group image upload AFTER modal renders
+  if(isT){
+    setTimeout(()=>{
+      attachFileHandler('groupUploadLbl', file=>{
+        readImg(file, data=>{
+          const sc=getSched();
+          if(!sc[grp]) sc[grp]={absences:[]};
+          sc[grp].imgData=data; sc[grp].updatedBy=CU.name; sc[grp].updatedAt=now();
+          setSched(sc);
+          toast('Horario actualizado ✅','ok');
+          closeModal();
+          pSched();
+        });
+      });
+    }, 80);
+  }
+}
+
+function delGroupImg(grp){
+  const sc=getSched();
+  if(sc[grp]) sc[grp].imgData=null;
+  setSched(sc); toast('Imagen eliminada','warn'); closeModal(); pSched();
+}
+
+function addAbs(grp){
+  const note=v('absNote'), date=v('absDate');
+  if(!note){ toast('Escribe la nota de falta','err'); return; }
+  const sc=getSched();
+  if(!sc[grp]) sc[grp]={absences:[]};
+  sc[grp].absences=(sc[grp].absences||[]);
+  sc[grp].absences.push({note,date,teacher:CU.name,added:now()});
+  setSched(sc);
+  toast('Aviso de falta agregado ✅','ok');
+  closeModal();
+  setTimeout(()=>openGroup(grp),60);
+}
+
+function delAbs(grp,idx){
+  const sc=getSched();
+  if(sc[grp]&&sc[grp].absences) sc[grp].absences.splice(idx,1);
+  setSched(sc);
+  toast('Aviso eliminado','warn');
+  closeModal();
+  setTimeout(()=>openGroup(grp),60);
+}
+
+/* ═══════════════════════════════════
+   PANEL: EVENTOS
+═══════════════════════════════════ */
+function pEvts(){
+  const isT = CU.role==='teacher';
+  const list= getEvts();
+  let h = '';
+
+  if(isT){
+    h += `<div class="form-box"><h3>🗓 Publicar evento</h3>
+      <div class="fg"><label>Nombre del evento</label><input type="text" id="eTitle" placeholder="Ej. Olimpiada de Matemáticas"></div>
+      <div class="form-row">
+        <div class="fg"><label>Espacio / Área</label><select id="eSpace">
+          ${SPACES.map(s=>`<option>${s.icon} ${s.name}</option>`).join('')}
+          <option>🏫 Otro espacio del plantel</option>
+        </select></div>
+        <div class="fg"><label>Fecha y hora</label><input type="datetime-local" id="eDate"></div>
+      </div>
+      <div class="fg"><label>Descripción</label><textarea id="eDesc" placeholder="Describe el evento y sus participantes…"></textarea></div>
+      <button class="btn btn-orange" onclick="doEvt()">Publicar evento 🗓</button>
+    </div><hr>`;
+  }
+
+  h += `<div class="ph"><span class="ph-title">Eventos publicados</span><span class="tag tag-gray">${list.length}</span></div>`;
+
+  if(!list.length){
+    h += `<div class="empty"><div class="e-ico">🗓</div><p>No hay eventos publicados aún.</p></div>`;
+  } else {
+    [...list].reverse().forEach(e=>{
+      h += `<div class="ev-card"><div class="card-top">
+        <div><div class="card-title">${esc(e.title)}</div>
+          <div class="card-meta">📍 ${esc(e.space)} · 🕐 ${esc(e.edate)} · ${esc(e.author)}</div></div>
+        ${isT&&e.author===CU.name?`<button class="btn btn-danger btn-sm" onclick="delEvt('${e.id}')">×</button>`:''}
+      </div><div class="card-body">${esc(e.desc)}</div></div>`;
+    });
+  }
+  g('mainContent').innerHTML = h;
+}
+
+function doEvt(){
+  const title=v('eTitle'), desc=v('eDesc'), edate=v('eDate');
+  if(!title){ toast('Escribe el nombre del evento','err'); return; }
+  const l=getEvts();
+  l.push({id:uid(),title,space:g('eSpace').value,edate,desc,author:CU.name,created:now()});
+  setEvts(l); toast('Evento publicado ✅','ok'); pEvts();
+}
+
+function delEvt(id){ setEvts(getEvts().filter(e=>e.id!==id)); toast('Eliminado','warn'); pEvts(); }
+
+/* ═══════════════════════════════════
+   PANEL: COMENTARIOS
+═══════════════════════════════════ */
+function pCmts(){
+  const isT    = CU.role==='teacher';
+  const cmts   = getCmts();
+  const filtered = isT ? cmts : cmts.filter(c=>c.authorEmail===CU.email);
+  let h = '';
+
+  if(!isT){
+    h += `<div class="form-box"><h3>💬 Enviar comentario a un maestro</h3>
+      <div class="info-box">ℹ️ <span>Solo para asuntos escolares. Los maestros pueden ver tu correo.</span></div>
+      <div class="fg"><label>Para (maestro / materia)</label><input type="text" id="cTo" placeholder="Ej. Profe García – Matemáticas"></div>
+      <div class="fg"><label>Asunto</label><input type="text" id="cSubj" placeholder="Ej. Duda sobre la tarea del lunes"></div>
+      <div class="fg"><label>Mensaje</label><textarea id="cBody" placeholder="Escribe tu comentario…"></textarea></div>
+      <button class="btn btn-orange" onclick="doCmt()">Enviar 💬</button>
+    </div><hr>`;
+  }
+
+  h += `<div class="ph"><span class="ph-title">${isT?'Comentarios recibidos':'Mis comentarios'}</span><span class="tag tag-gray">${filtered.length}</span></div>`;
+
+  if(!filtered.length){
+    h += `<div class="empty"><div class="e-ico">💬</div><p>${isT?'No hay comentarios aún.':'No has enviado comentarios.'}</p></div>`;
+    g('mainContent').innerHTML = h; return;
+  }
+
+  g('mainContent').innerHTML = h;
+  const box=document.createElement('div');
+  box.className = 'cmt-box';
+  [...filtered].reverse().forEach(c=>{
+    const el=document.createElement('div'); el.className='cmt';
+    el.innerHTML=`
+      <div class="cmt-av">🎒</div>
+      <div style="flex:1">
+        <div><span class="cmt-author">${esc(c.author)}</span>
+          <span class="cmt-time">${c.date}</span>
+          ${c.to?`<span class="cmt-to">→ ${esc(c.to)}</span>`:''}
+        </div>
+        <div class="cmt-subj">${esc(c.subj)}</div>
+        <div class="cmt-body">${esc(c.body)}</div>
+        ${isT?`<div style="margin-top:4px;font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace">${esc(c.authorEmail)}</div>`:''}
+      </div>`;
+    if(isT){
+      const btn=document.createElement('button');
+      btn.className='btn btn-danger btn-sm'; btn.style.alignSelf='flex-start'; btn.textContent='×';
+      btn.onclick=()=>delCmt(c.id); el.appendChild(btn);
+    }
+    box.appendChild(el);
+  });
+  g('mainContent').appendChild(box);
+}
+
+function doCmt(){
+  const to=v('cTo'), subj=v('cSubj'), body=v('cBody');
+  if(!subj||!body){ toast('Completa asunto y mensaje','err'); return; }
+  const l=getCmts();
+  l.push({id:uid(),to,subj,body,author:CU.name,authorEmail:CU.email,date:now()});
+  setCmts(l); toast('Comentario enviado ✅','ok'); pCmts();
+}
+
+function delCmt(id){ setCmts(getCmts().filter(c=>c.id!==id)); toast('Eliminado','warn'); pCmts(); }
+
+/* ═══════════════════════════════════
+   FILE HELPERS  (fix PNG upload)
+═══════════════════════════════════ */
+// Attach a file-picker to a <label> by its ID
+function attachFileHandler(labelId, callback){
+  const lbl = document.getElementById(labelId);
+  if(!lbl) return;
+  const inp = document.createElement('input');
+  inp.type='file'; inp.accept='image/png,image/jpeg,image/jpg';
+  inp.style.cssText='position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;';
+  document.body.appendChild(inp);
+  lbl.onclick = e=>{e.preventDefault(); inp.click();};
+  inp.onchange = e=>{
+    const file=e.target.files[0];
+    if(file) callback(file);
+    inp.value=''; // reset so same file can be re-selected
+  };
+}
+
+function readImg(file, cb){
+  const reader=new FileReader();
+  reader.onload=e=>cb(e.target.result);
+  reader.readAsDataURL(file);
+}
+
+/* ═══════════════════════════════════
+   MODAL
+═══════════════════════════════════ */
+function openModal(title, bodyHTML, buttons){
+  g('mTitle').textContent = title;
+  g('mBody').innerHTML    = bodyHTML;
+  const acts=g('mActs'); acts.innerHTML='';
+  buttons.forEach(b=>{
+    const btn=document.createElement('button');
+    btn.className='btn '+b.cls; btn.textContent=b.label; btn.onclick=b.action;
+    acts.appendChild(btn);
+  });
+  g('modalOv').classList.remove('hidden');
+}
+function closeModal(){ g('modalOv').classList.add('hidden'); }
+g('modalOv').addEventListener('click',e=>{ if(e.target===e.currentTarget) closeModal(); });
+
+/* ═══════════════════════════════════
+   TOAST
+═══════════════════════════════════ */
+function toast(msg, type='ok'){
+  const icons={ok:'✅',err:'❌',warn:'⚠️'};
+  const el=document.createElement('div'); el.className=`toast ${type}`;
+  el.innerHTML=`<span>${icons[type]}</span><span>${msg}</span>`;
+  g('toastWrap').appendChild(el);
+  setTimeout(()=>el.remove(), 3800);
+}
+
+/* ═══════════════════════════════════
+   HELPERS
+═══════════════════════════════════ */
+function g(id){ return document.getElementById(id); }
+function v(id){ return (g(id)?.value||'').trim(); }
+function esc(s){ if(!s)return''; return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function now(){ return new Date().toLocaleString('es-MX',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}); }
+function todayStr(){ const d=new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,5); }
+
+/* Enter keys */
+g('stPass').addEventListener('keydown',  e=>{ if(e.key==='Enter') loginUser('student'); });
+g('tcKey').addEventListener('keydown',   e=>{ if(e.key==='Enter') loginUser('teacher'); });
+g('rPass2').addEventListener('keydown',  e=>{ if(e.key==='Enter') doRegister(); });
+</script>
+</body>
+</html>
